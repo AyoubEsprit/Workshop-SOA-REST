@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Recherche de Module Universitaire</title>
+    <script>
+        var xmlhttp = new XMLHttpRequest();
+
+        function getUEDetails() {
+            var code = document.getElementById("code").value.trim();
+            if (!code) { alert("Veuillez saisir un code UE !"); return; }
+
+            var url = "http://localhost:8080/Gestion_UE_VF_war_exploded/rest/UE/interoperabilite/" + code;
+            xmlhttp.open('GET', url, true);
+            xmlhttp.send();
+        }
+
+        xmlhttp.onreadystatechange = function() {
+            if (xmlhttp.readyState === 4) {
+                var domaineField = document.getElementById("domaine");
+                var responsableField = document.getElementById("responsable");
+                var creditsField = document.getElementById("credits");
+                var semestreField = document.getElementById("semestre");
+
+                if (xmlhttp.status === 200) {
+                    try {
+                        var ue = JSON.parse(xmlhttp.responseText);
+                        domaineField.value = ue.domaine || "";
+                        responsableField.value = ue.responsable || "";
+                        creditsField.value = ue.credits || "";
+                        semestreField.value = ue.semestre || "";
+                    } catch (e) {
+                        alert("Erreur de parsing JSON : " + e);
+                    }
+                } else if (xmlhttp.status === 404) {
+                    alert("UE non trouvée.");
+                    domaineField.value = "";
+                    responsableField.value = "";
+                    creditsField.value = "";
+                    semestreField.value = "";
+                } else {
+                    alert("Erreur : " + xmlhttp.status + " - " + xmlhttp.statusText);
+                }
+            }
+        };
+    </script>
+</head>
+<body>
+<h1>IESTER - Service UE Universitaires</h1>
+<table>
+    <tr>
+        <td><strong>Saisir Code UE :</strong></td>
+        <td>
+            <input type="text" id="code" placeholder="Ex: 101">
+            <button onclick="getUEDetails()">Rechercher</button>
+        </td>
+    </tr>
+</table>
+<hr>
+<table>
+    <tr><th colspan="2">Détails d'Unité d’Enseignement</th></tr>
+    <tr><td>Domaine :</td><td><input id="domaine" readonly></td></tr>
+    <tr><td>Responsable :</td><td><input id="responsable" readonly></td></tr>
+    <tr><td>Crédits :</td><td><input id="credits" readonly></td></tr>
+    <tr><td>Semestre :</td><td><input id="semestre" readonly></td></tr>
+</table>
+</body>
+</html>

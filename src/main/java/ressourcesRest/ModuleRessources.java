@@ -1,6 +1,7 @@
 package ressourcesRest;
 
 import entities.Module;
+import filtres.Secured;
 import metiers.ModuleBusiness;
 
 import javax.ws.rs.*;
@@ -13,6 +14,7 @@ public class ModuleRessources {
 
     public static ModuleBusiness moduleBusiness = new ModuleBusiness();
 
+    @Secured
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
